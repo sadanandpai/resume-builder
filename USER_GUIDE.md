@@ -13,6 +13,12 @@ Resume Builder works best on a desktop.
     - Export your data by selecting "Export" in the top pane. This will generate a JSON file that gets downloaded to your local device. Save this file for later use.
     - Download the resume as a PDF by selecting "DOWNLOAD AS PDF" in the top pane
 
+## Adding profile links
+
+Open **Basic details** and select **Links**. Enter a URL next to a recommended platform, or choose a platform from the list and select **Add profile**. You can also type a custom platform name, such as your portfolio site, before adding it. Enter the full URL in the new field. The trash button removes an extra profile.
+
+Enable **Show URLs beside social icons** to include readable links on printed resumes.
+
 ## Editing a Resume
 1. Visit https://e-resume.vercel.app/
 1. Select "Editor" in the top pane
