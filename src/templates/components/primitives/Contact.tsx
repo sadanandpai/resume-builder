@@ -195,13 +195,10 @@ export const SocialIconsRow = ({
             {Icon ? (
               <Icon size={size} aria-hidden style={{ flexShrink: 0 }} />
             ) : (
-              <span>
-                {display === 'icons-and-url' ? (
-                  <BsGlobe aria-hidden />
-                ) : (
-                  p.network || p.username || p.url
-                )}
-              </span>
+              <>
+                <BsGlobe size={size} aria-hidden style={{ flexShrink: 0 }} />
+                {display === 'icons' && <span>{p.network || p.username || p.url}</span>}
+              </>
             )}
             {display === 'icons-and-url' && (
               <span style={{ minWidth: 0 }}>

@@ -1,223 +1,142 @@
-/* oxlint-disable typescript/no-explicit-any */
-import { ChangeEvent, Fragment, useEffect } from 'react';
-import TextField from '@mui/material/TextField';
-import { FormControlLabel, FormHelperText, Switch } from '@mui/material';
+import { useState } from 'react';
+import {
+  Autocomplete,
+  Button,
+  FormControlLabel,
+  FormHelperText,
+  IconButton,
+  Stack,
+  Switch,
+  TextField,
+} from '@mui/material';
+import { BsGlobe, BsTrash } from 'react-icons/bs';
+import { socialIcons } from '@/helpers/icons';
+import type { IProfiles } from '@/stores/basic.interface';
+import type { ProfileBasics } from '@/templates/components/types';
 
-const SUPPORTED_NETWORKS = {
-  linkedin: 'linkedin',
-  twitter: 'twitter',
-  github: 'github',
-  hackerrank: 'hackerrank',
-  hackerearth: 'hackerearth',
-  codechef: 'codechef',
-  leetcode: 'leetcode',
-  blog: 'blog',
-  behance: 'behance',
-  dribbble: 'dribbble',
-  youtube: 'youtube',
-  instagram: 'instagram',
-};
-
-interface IProfileNetwork {
-  network: string;
-  username: string;
-  url: string;
-}
-
-interface ISupportedNtwkDefaultState {
-  [key: string]: IProfileNetwork;
-}
-
-const SUPPORTED_NETWORK_DEFAULT_STATE: ISupportedNtwkDefaultState = {
-  linkedin: {
-    network: 'linkedin',
-    username: 'janedoe',
-    url: '',
-  },
-  twitter: {
-    network: 'twitter',
-    username: 'janedoe',
-    url: '',
-  },
-  github: {
-    network: 'github',
-    username: 'janedoe',
-    url: '',
-  },
-  hackerrank: {
-    network: 'hackerrank',
-    username: 'janedoe',
-    url: '',
-  },
-  hackerearth: {
-    network: 'hackerearth',
-    username: 'janedoe',
-    url: '',
-  },
-  codechef: {
-    network: 'codechef',
-    username: 'janedoe',
-    url: '',
-  },
-  leetcode: {
-    network: 'leetcode',
-    username: 'janedoe',
-    url: '',
-  },
-  blog: {
-    network: 'blog',
-    username: 'janedoe',
-    url: '',
-  },
-  behance: {
-    network: 'behance',
-    username: 'janedoe',
-    url: '',
-  },
-  dribbble: {
-    network: 'dribbble',
-    username: 'janedoe',
-    url: '',
-  },
-  youtube: {
-    network: 'youtube',
-    username: 'janedoe',
-    url: '',
-  },
-  instagram: {
-    network: 'instagram',
-    username: 'janedoe',
-    url: '',
-  },
-};
+const recommended = [
+  'LinkedIn',
+  'Twitter',
+  'Github',
+  'Hackerrank',
+  'HackerEarth',
+  'CodeChef',
+  'Leetcode',
+  'Blog',
+  'Behance',
+  'Dribbble',
+  'YouTube',
+  'Instagram',
+];
+const suggestions = [
+  'Codeforces',
+  'Dev.to',
+  'GeeksforGeeks',
+  'GitLab',
+  'Kaggle',
+  'Medium',
+  'Scaler',
+  'Stack Overflow',
+];
+const normalize = (name: string) => name.trim().toLowerCase();
 
 const Links = ({
   basicTabs,
   onChangeHandler,
 }: {
-  basicTabs: any;
-  onChangeHandler: (value: any, key: string) => void;
+  basicTabs: ProfileBasics;
+  onChangeHandler: (value: IProfiles[] | 'icons' | 'icons-and-url', key: string) => void;
 }) => {
-  const networks = { ...SUPPORTED_NETWORK_DEFAULT_STATE };
-  Object.keys(SUPPORTED_NETWORKS).forEach((ntwk) => {
-    const matchedNetwork = basicTabs.profiles.find(
-      (profile: IProfileNetwork) => profile.network === ntwk
-    );
-    if (matchedNetwork) {
-      networks[ntwk] = matchedNetwork;
-    }
-  });
+  const [platform, setPlatform] = useState('');
+  const profiles = basicTabs.profiles ?? [];
+  const extra = profiles.filter(
+    (profile) => !recommended.some((name) => normalize(name) === normalize(profile.network))
+  );
+  const taken = new Set([
+    ...recommended.map(normalize),
+    ...extra.map((profile) => normalize(profile.network)),
+  ]);
 
-  useEffect(() => {
-    onChangeHandler(Object.values(networks), 'profiles');
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, []);
-
-  const onURLChange = (value: string, network: string) => {
-    const profiles = basicTabs.profiles;
-    const matchedNetwork = profiles.find((profile: IProfileNetwork) => profile.network === network);
-    matchedNetwork.url = value;
-    onChangeHandler(profiles, 'profiles');
-  };
+  const urlField = (label: string, profile?: IProfiles) => (
+    <TextField
+      key={label}
+      label={label}
+      fullWidth
+      variant="filled"
+      value={profile?.url ?? ''}
+      onChange={(event) => {
+        const url = event.target.value;
+        onChangeHandler(
+          profile
+            ? profiles.map((item) => (item === profile ? { ...item, url } : item))
+            : [...profiles, { network: normalize(label), username: '', url }],
+          'profiles'
+        );
+      }}
+    />
+  );
 
   return (
-    <Fragment>
-      <TextField
-        label="LinkedIn"
-        variant="filled"
-        value={networks[SUPPORTED_NETWORKS.linkedin].url}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          onURLChange(event.target.value, SUPPORTED_NETWORKS.linkedin);
+    <>
+      {recommended.map((name) =>
+        urlField(
+          name,
+          profiles.find((profile) => normalize(profile.network) === normalize(name))
+        )
+      )}
+      {extra.map((profile, index) => (
+        <Stack key={index} direction="row" sx={{ alignItems: 'center' }} spacing={1}>
+          {urlField(profile.network || 'Other profile', profile)}
+          <IconButton
+            aria-label={`Remove ${profile.network || 'other profile'}`}
+            onClick={() =>
+              onChangeHandler(
+                profiles.filter((item) => item !== profile),
+                'profiles'
+              )
+            }
+          >
+            <BsTrash />
+          </IconButton>
+        </Stack>
+      ))}
+      <Autocomplete
+        freeSolo
+        value={null}
+        options={suggestions.filter((name) => !taken.has(normalize(name)))}
+        inputValue={platform}
+        onInputChange={(_, value) => setPlatform(value)}
+        renderOption={({ key, ...props }, option) => {
+          const Icon = socialIcons.get(normalize(option)) ?? BsGlobe;
+          return (
+            <li key={key} {...props}>
+              <Icon aria-hidden style={{ marginRight: 8 }} />
+              {option}
+            </li>
+          );
         }}
+        renderInput={(params) => (
+          <TextField
+            {...params}
+            label="Platform"
+            variant="filled"
+            helperText="Choose a platform or type a custom name."
+          />
+        )}
       />
-      <TextField
-        label="Twitter"
-        variant="filled"
-        value={networks[SUPPORTED_NETWORKS.twitter].url}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          onURLChange(event.target.value, SUPPORTED_NETWORKS.twitter);
+      <Button
+        type="button"
+        disabled={!platform.trim() || taken.has(normalize(platform))}
+        onClick={() => {
+          onChangeHandler(
+            [...profiles, { network: platform.trim(), username: '', url: '' }],
+            'profiles'
+          );
+          setPlatform('');
         }}
-      />
-      <TextField
-        label="Github"
-        variant="filled"
-        value={networks[SUPPORTED_NETWORKS.github].url}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          onURLChange(event.target.value, SUPPORTED_NETWORKS.github);
-        }}
-      />
-      <TextField
-        label="Hackerrank"
-        variant="filled"
-        value={networks[SUPPORTED_NETWORKS.hackerrank].url}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          onURLChange(event.target.value, SUPPORTED_NETWORKS.hackerrank);
-        }}
-      />
-      <TextField
-        label="HackerEarth"
-        variant="filled"
-        value={networks[SUPPORTED_NETWORKS.hackerearth].url}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          onURLChange(event.target.value, SUPPORTED_NETWORKS.hackerearth);
-        }}
-      />
-      <TextField
-        label="CodeChef"
-        variant="filled"
-        value={networks[SUPPORTED_NETWORKS.codechef].url}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          onURLChange(event.target.value, SUPPORTED_NETWORKS.codechef);
-        }}
-      />
-      <TextField
-        label="Leetcode"
-        variant="filled"
-        value={networks[SUPPORTED_NETWORKS.leetcode].url}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          onURLChange(event.target.value, SUPPORTED_NETWORKS.leetcode);
-        }}
-      />
-      <TextField
-        label="Blog"
-        variant="filled"
-        value={networks[SUPPORTED_NETWORKS.blog].url}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          onURLChange(event.target.value, SUPPORTED_NETWORKS.blog);
-        }}
-      />
-      <TextField
-        label="Behance"
-        variant="filled"
-        value={networks[SUPPORTED_NETWORKS.behance].url}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          onURLChange(event.target.value, SUPPORTED_NETWORKS.behance);
-        }}
-      />
-      <TextField
-        label="Dribbble"
-        variant="filled"
-        value={networks[SUPPORTED_NETWORKS.dribbble].url}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          onURLChange(event.target.value, SUPPORTED_NETWORKS.dribbble);
-        }}
-      />
-      <TextField
-        label="YouTube"
-        variant="filled"
-        value={networks[SUPPORTED_NETWORKS.youtube].url}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          onURLChange(event.target.value, SUPPORTED_NETWORKS.youtube);
-        }}
-      />
-      <TextField
-        label="Instagram"
-        variant="filled"
-        value={networks[SUPPORTED_NETWORKS.instagram].url}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          onURLChange(event.target.value, SUPPORTED_NETWORKS.instagram);
-        }}
-      />
+      >
+        Add profile
+      </Button>
       <div>
         <FormControlLabel
           control={
@@ -234,7 +153,7 @@ const Links = ({
           Display readable URLs on your resume, including printed copies.
         </FormHelperText>
       </div>
-    </Fragment>
+    </>
   );
 };
 
