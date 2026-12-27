@@ -18,6 +18,20 @@ const basics: ProfileBasics = {
 describe.each([CenteredProfile, ModernProfile, ExperienceProfile, SpotlightProfile])(
   '%s social links',
   (Profile) => {
+    it('renders icons for suggested and custom platforms', () => {
+      const profiles = ['Codeforces', 'Scaler'].map((network) => ({
+        network,
+        username: '',
+        url: `https://example.org/${network}`,
+      }));
+      render(<Profile basics={{ ...basics, profiles }} />);
+      for (const profile of profiles) {
+        const link = screen.getByRole('link', { name: profile.network });
+        expect(link).toHaveAttribute('href', profile.url);
+        expect(link.querySelector('svg')).not.toBeNull();
+      }
+    });
+
     it.each([undefined, 'icons', 'icons-and-url'] as const)(
       'renders the requested mode (%s) without duplicate links',
       (socialLinksDisplay) => {

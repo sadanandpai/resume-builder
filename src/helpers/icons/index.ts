@@ -9,6 +9,15 @@ import {
   FaInstagram,
   FaYoutube,
 } from 'react-icons/fa';
+import {
+  SiCodeforces,
+  SiDevdotto,
+  SiGeeksforgeeks,
+  SiGitlab,
+  SiKaggle,
+  SiMedium,
+  SiStackoverflow,
+} from 'react-icons/si';
 import { SiCodechef } from 'react-icons/si';
 import { SiHackerearth } from 'react-icons/si';
 import { SiLeetcode } from 'react-icons/si';
@@ -26,4 +35,11 @@ export const socialIcons = new Map([
   ['dribbble', FaDribbble],
   ['youtube', FaYoutube],
   ['instagram', FaInstagram],
+  ['codeforces', SiCodeforces],
+  ['dev.to', SiDevdotto],
+  ['geeksforgeeks', SiGeeksforgeeks],
+  ['gitlab', SiGitlab],
+  ['kaggle', SiKaggle],
+  ['medium', SiMedium],
+  ['stack overflow', SiStackoverflow],
 ]);
