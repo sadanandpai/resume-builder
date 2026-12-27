@@ -15,7 +15,7 @@ Resume Builder works best on a desktop.
 
 ## Adding profile links
 
-Open **Basic details** and select **Links**. Enter a URL next to a recommended platform, or choose a platform from the list and select **Add profile**. You can also type a custom platform name, such as your portfolio site, before adding it. Enter the full URL in the new field. The trash button removes an extra profile.
+Open **Basic details** and select **Links**. Enter a URL next to a recommended platform, or choose a platform from the list or type a custom name. Enter the full link in **Profile URL**, then select **Add profile**. You can edit the saved URL in the field labelled with the platform name. The trash button removes an extra profile.
 
 Enable **Show URLs beside social icons** to include readable links on printed resumes.
 

@@ -48,6 +48,7 @@ const Links = ({
   onChangeHandler: (value: IProfiles[] | 'icons' | 'icons-and-url', key: string) => void;
 }) => {
   const [platform, setPlatform] = useState('');
+  const [profileUrl, setProfileUrl] = useState('');
   const profiles = basicTabs.profiles ?? [];
   const extra = profiles.filter(
     (profile) => !recommended.some((name) => normalize(name) === normalize(profile.network))
@@ -124,15 +125,24 @@ const Links = ({
           />
         )}
       />
+      <TextField
+        label="Profile URL"
+        type="url"
+        variant="filled"
+        fullWidth
+        value={profileUrl}
+        onChange={(event) => setProfileUrl(event.target.value)}
+      />
       <Button
         type="button"
-        disabled={!platform.trim() || taken.has(normalize(platform))}
+        disabled={!platform.trim() || !profileUrl.trim() || taken.has(normalize(platform))}
         onClick={() => {
           onChangeHandler(
-            [...profiles, { network: platform.trim(), username: '', url: '' }],
+            [...profiles, { network: platform.trim(), username: '', url: profileUrl.trim() }],
             'profiles'
           );
           setPlatform('');
+          setProfileUrl('');
         }}
       >
         Add profile
